@@ -1,0 +1,275 @@
+/* ============ 3D arcade button ============ */
+.btn3d-stage {
+  --rx: 0deg; --ry: 0deg; --size: clamp(170px, 22vw, 250px);
+  position: relative; justify-self: center; display: grid; place-items: center; gap: 14px;
+  perspective: 700px; padding: 24px;
+}
+.btn3d {
+  position: relative; width: var(--size); height: var(--size); border-radius: 50%; border: 0; padding: 0;
+  cursor: pointer; background: radial-gradient(circle at 50% 60%, #8d1c0a, #5c1105);
+  box-shadow: 0 26px 40px rgba(0, 0, 0, 0.55), 0 0 0 10px #22272e, 0 0 0 12px #2f363f;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d;
+  transition: transform 0.12s ease-out;
+}
+.btn3d-top {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; padding: 18%;
+  background: radial-gradient(circle at 34% 28%, #ff9a83 0%, #ff4d2e 42%, #d5300f 100%);
+  box-shadow: inset 0 6px 0 rgba(255, 255, 255, 0.35), inset 0 -10px 18px rgba(0, 0, 0, 0.25);
+  transform: translateY(-16px) translateZ(20px); transition: transform 0.09s ease-out;
+}
+.btn3d-label { color: #fff; font-weight: 700; font-size: calc(var(--size) * 0.095); line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); text-align: center; }
+.btn3d:hover .btn3d-top { transform: translateY(-19px) translateZ(24px); }
+.btn3d:active .btn3d-top, .is-pressed .btn3d-top { transform: translateY(-3px) translateZ(4px); }
+.btn3d:focus-visible { outline: 3px solid var(--warn); outline-offset: 16px; }
+.btn3d:disabled { cursor: default; }
+.btn3d-ring {
+  position: absolute; width: var(--size); height: var(--size); border-radius: 50%; border: 2px solid var(--hit);
+  top: 24px; left: 50%; margin-left: calc(var(--size) / -2); pointer-events: none;
+  animation: cs-ring 2s ease-out infinite;
+}
+.btn3d-ring.r2 { animation-delay: 1s; }
+.is-pressed .btn3d-ring { animation: none; opacity: 0; }
+@keyframes cs-ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.55); opacity: 0; } }
+.btn3d-note { color: var(--mute); font-size: 14px; }
+.btn3d-stage:hover .btn3d { animation: cs-nervous 0.35s steps(2) infinite; }
+.is-pressed .btn3d { animation: none !important; }
+@keyframes cs-nervous { 50% { translate: 1px -1px; } }
+
+/* ============ Glitch (html.cs-glitching) ============ */
+html.cs-glitching #cs-shake-root { filter: drop-shadow(5px 0 0 rgba(255, 0, 60, 0.75)) drop-shadow(-5px 0 0 rgba(0, 235, 255, 0.7)); }
+html.cs-glitch-motion #cs-shake-root { animation: cs-jitter 110ms steps(2) infinite; }
+@keyframes cs-jitter {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-7px, 2px) skewX(-3deg); }
+  50% { transform: translate(6px, -3px); }
+  75% { transform: translate(-3px, 1px) skewX(4deg); }
+  100% { transform: translate(4px, 2px); }
+}
+.glitch-title { position: relative; }
+html.cs-glitching .glitch-title::before, html.cs-glitching .glitch-title::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+}
+html.cs-glitching .glitch-title::before { color: #00ebff; animation: cs-slice 0.24s steps(2) infinite; }
+html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.18s steps(2) infinite reverse; }
+@keyframes cs-slice {
+  0% { clip-path: inset(10% 0 70% 0); transform: translate(-10px, 0); }
+  33% { clip-path: inset(55% 0 25% 0); transform: translate(12px, 0); }
+  66% { clip-path: inset(30% 0 50% 0); transform: translate(-6px, 0); }
+  100% { clip-path: inset(80% 0 5% 0); transform: translate(8px, 0); }
+}
+
+.cs-glitch-fx { position: fixed; inset: 0; z-index: 9970; pointer-events: none; overflow: hidden; }
+.cs-flash { position: absolute; inset: 0; background: #fff; animation: cs-flash 160ms ease-out forwards; }
+@keyframes cs-flash { from { opacity: 0.9; } to { opacity: 0; } }
+.cs-scan {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 2px, transparent 2px 4px);
+  animation: cs-flicker 90ms steps(2) infinite;
+}
+@keyframes cs-flicker { 50% { opacity: 0.4; } }
+.cs-bar {
+  position: absolute; left: -10%; width: 120%;
+  backdrop-filter: invert(1) hue-rotate(150deg) saturate(3);
+  -webkit-backdrop-filter: invert(1) hue-rotate(150deg) saturate(3);
+  animation: cs-bar 0.32s steps(3) infinite;
+}
+.cs-bar.b1 { top: 12%; height: 5%; }
+.cs-bar.b2 { top: 31%; height: 2%; animation-duration: 0.22s; }
+.cs-bar.b3 { top: 47%; height: 9%; animation-delay: 0.1s; }
+.cs-bar.b4 { top: 68%; height: 3%; animation-duration: 0.27s; }
+.cs-bar.b5 { top: 83%; height: 6%; animation-delay: 0.05s; }
+@keyframes cs-bar {
+  0% { transform: translateX(-4%); opacity: 1; }
+  33% { transform: translateX(5%); opacity: 0; }
+  66% { transform: translateX(-2%); opacity: 1; }
+  100% { transform: translateX(3%); opacity: 0.6; }
+}
+.cs-redline { position: absolute; height: 4px; background: var(--hit); border-radius: 2px; animation: cs-redline 0.2s steps(2) infinite; }
+.cs-redline.r1 { top: 9%; left: 6%; width: 18%; }
+.cs-redline.r2 { top: 10%; left: 40%; width: 26%; animation-delay: 0.07s; }
+.cs-redline.r3 { top: 58%; left: 55%; width: 30%; animation-delay: 0.13s; }
+@keyframes cs-redline { 50% { opacity: 0; transform: translateX(20px); } }
+
+/* ============ Infection pop-ups (they are future bricks) ============ */
+.cs-infection { position: fixed; inset: 0; z-index: 9980; pointer-events: none; }
+.cs-infection > * { pointer-events: auto; }
+.cs-pop { position: absolute; margin: 0; animation: cs-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; font-family: var(--font-plex), system-ui, sans-serif; }
+@keyframes cs-pop {
+  0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+.cs-pop button { font: inherit; font-weight: 600; border: 0; border-radius: 20px; padding: 7px 16px; cursor: pointer; }
+
+.cs-ad {
+  top: 16%; right: 6%; width: min(230px, 40vw); padding: 16px; border-radius: 10px; text-align: center;
+  background: var(--warn); color: #121417; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); rotate: 3deg;
+}
+.cs-ad p { margin: 0 0 8px; font-weight: 600; }
+.cs-ad .cs-ad-title { font-size: 30px; font-weight: 700; line-height: 1; }
+.cs-ad button { background: #121417; color: var(--warn); }
+
+.cs-newsletter {
+  top: 24%; left: 50%; width: min(360px, 80vw); margin-left: calc(min(360px, 80vw) / -2);
+  padding: 22px 22px 20px; border-radius: 14px; background: var(--frame); color: var(--ink);
+  border: 2px solid var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.cs-newsletter h3 { margin: 0 0 12px; font-size: 20px; padding-right: 20px; }
+.cs-newsletter input { display: block; width: 100%; font: inherit; padding: 8px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.cs-newsletter .cs-yellow { width: 100%; background: var(--warn); color: #121417; }
+.cs-close { position: absolute; top: 8px; right: 8px; padding: 2px 8px !important; background: transparent; color: var(--mute); font-size: 14px; }
+
+.cs-cookies {
+  left: 4%; right: 4%; bottom: 18%; padding: 16px 20px; border-radius: 12px;
+  background: var(--hit); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+.cs-cookies p { margin: 0; font-weight: 600; font-size: 17px; flex: 1; }
+/* « Tout accepter »: big, tempting… and a trap (heals the banner, drops mini-cookies). */
+.cs-accept {
+  position: absolute; top: -50px; left: 28px; background: #fff; color: var(--hit);
+  font-size: 16px !important; padding: 10px 22px !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+/* The tiny "Refuser" tab sits on top of the banner: the boss's weak point (it flees). */
+.cs-refuse {
+  position: absolute; top: -40px; right: 28px; background: #121417; color: #fff;
+  border: 1px solid var(--hit) !important; font-size: 13px !important; padding: 6px 12px !important;
+}
+
+.cs-toast {
+  top: 9%; left: 5%; padding: 10px 16px; border-radius: 10px; background: #121417; color: #ff6b52;
+  border: 1px solid var(--hit); font: 600 14px var(--font-mono), ui-monospace, monospace;
+}
+
+/* ============ Game layer ============ */
+.cs-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9990; pointer-events: none; }
+.cs-canvas.is-active { pointer-events: auto; cursor: none; touch-action: none; }
+
+.cs-hud {
+  position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 9995;
+  display: flex; gap: 18px; align-items: center; flex-wrap: wrap; justify-content: center;
+  background: rgba(14, 16, 19, 0.92); color: #fff; padding: 8px 10px 8px 18px; border-radius: 999px;
+  border: 1px solid var(--line); font: 600 14px/1.2 var(--font-plex), system-ui, sans-serif;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); max-width: calc(100vw - 20px);
+}
+.cs-hud b { color: #ff6b52; font-variant-numeric: tabular-nums; }
+.cs-hud i { font-style: normal; opacity: 0.35; }
+.cs-hud-item { white-space: nowrap; }
+.cs-combo { font-style: normal; margin-left: 6px; color: var(--warn); }
+.cs-hud-actions { display: flex; gap: 6px; }
+.cs-hud button, .cs-modal button {
+  font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  background: var(--hit); color: #fff;
+}
+.cs-hud button + button { background: rgba(255, 255, 255, 0.12); }
+
+.cs-hint {
+  position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); z-index: 9995; margin: 0;
+  background: rgba(14, 16, 19, 0.85); color: #fff; padding: 6px 14px; border-radius: 8px;
+  font: 14px var(--font-plex), system-ui, sans-serif; pointer-events: none; text-align: center; max-width: calc(100vw - 20px);
+}
+
+.cs-modal { position: fixed; inset: 0; z-index: 9998; display: grid; place-items: center; background: rgba(0, 0, 0, 0.55); padding: 16px; }
+.cs-modal > div {
+  background: var(--frame); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 26px 30px;
+  max-width: 440px; text-align: center; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  animation: cs-pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.cs-modal h2 { margin: 0 0 8px; font-size: 26px; }
+.cs-modal p { margin: 0 0 18px; color: var(--mute); }
+.cs-modal button { margin: 0 4px; padding: 10px 20px; }
+.cs-modal button.ghost { background: var(--line); }
+.cs-modal button.green { background: var(--free); }
+.cs-free { color: var(--free); }
+
+/* Power-ups */
+.cs-pickup {
+  position: fixed; top: 38%; left: 50%; z-index: 9996; margin: 0; pointer-events: none;
+  font: 700 clamp(28px, 5vw, 54px)/1 var(--font-mono), ui-monospace, monospace; color: var(--free);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6); animation: cs-pickup 1.1s ease-out forwards;
+}
+.cs-pickup.malus { color: var(--hit); }
+@keyframes cs-pickup {
+  0% { transform: translate(-50%, 10px) scale(0.6); opacity: 0; }
+  20% { transform: translate(-50%, 0) scale(1.1); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(-50%, -30px) scale(1); opacity: 0; }
+}
+.cs-powerups { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 9995; display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.cs-powerups li { font: 600 12px var(--font-mono), ui-monospace, monospace; color: #fff; padding: 3px 10px; border-radius: 20px; background: var(--free); }
+.cs-powerups li.malus { background: var(--hit); }
+
+/* Brick states */
+.cs-brick-hit { animation: cs-hit 160ms ease-out !important; }
+@keyframes cs-hit { 30% { translate: -4px 1px; } 60% { translate: 4px -1px; } 100% { translate: 0 0; } }
+.cs-crack-1 { outline: 2px dashed rgba(255, 77, 46, 0.7); outline-offset: 2px; }
+.cs-crack-2 { outline: 3px dashed rgba(255, 77, 46, 0.9); outline-offset: 2px; filter: saturate(0.6); }
+.cs-crack-3 { outline: 3px solid var(--hit); outline-offset: 2px; filter: saturate(0.3) contrast(1.2); }
+
+.cs-reset {
+  position: fixed; left: 50%; bottom: 3%; transform: translateX(-50%); z-index: 9995;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+  background: rgba(14, 16, 19, 0.92); color: var(--ink); border: 1px solid var(--line);
+  padding: 8px 10px 8px 16px; border-radius: 999px; font-size: 14px; max-width: calc(100vw - 24px);
+}
+.cs-reset button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; background: var(--free); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn3d-ring, .cs-scan, .cs-bar, .cs-redline { animation: none; }
+  .btn3d-stage:hover .btn3d { animation: none; }
+  .cs-pop { animation-duration: 0.01s; }
+}
+
+/* ---------- Final boss « Êtes-vous sûr ? » (hydra) ---------- */
+#cs-spawn-layer { position: fixed; inset: 0; z-index: 9980; pointer-events: none; transition: opacity 0.35s; }
+#cs-spawn-layer.is-leaving { opacity: 0; }
+.cs-hydra {
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  padding: 16px 18px; border-radius: 14px; background: #16191e; border: 2px solid #eef0f3; color: #eef0f3;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(255, 77, 46, 0.12);
+  font-family: var(--font-plex), system-ui, sans-serif; animation: cs-pop 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.cs-hydra-q { margin: 0; font-weight: 700; font-size: 24px; line-height: 1.1; }
+.cs-hydra.d1 .cs-hydra-q { font-size: 19px; }
+.cs-hydra.d2 { padding: 10px 12px; gap: 8px; border-radius: 10px; }
+.cs-hydra.d2 .cs-hydra-q { font-size: 15px; }
+.cs-hydra-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.cs-hydra-btns span { padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.cs-hydra-btns .yes { background: #ff4d2e; color: #fff; }
+.cs-hydra-btns .no { background: #3a3f47; color: #c9ced6; }
+.cs-hydra.d2 .cs-hydra-btns span { padding: 3px 10px; font-size: 11px; }
+
+/* ---------- 404 screen ---------- */
+.cs-404 > div { max-width: 460px; }
+.cs-404-code {
+  margin: 0 !important; font: 800 96px/1 var(--font-mono), monospace; color: #ff4d2e !important; letter-spacing: -4px;
+  text-shadow: -3px 0 #22e0ff, 3px 0 #ff2e8a; animation: cs-404-flicker 2.4s steps(1) infinite;
+}
+@keyframes cs-404-flicker { 0%, 92%, 100% { opacity: 1; transform: none; } 94% { opacity: 0.5; transform: translateX(3px); } 96% { opacity: 1; transform: translateX(-2px); } }
+.cs-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0 0 14px; }
+.cs-stats div { background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 8px 10px; text-align: left; }
+.cs-stats dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+.cs-stats dd { margin: 2px 0 0; font: 700 20px var(--font-mono), monospace; }
+.cs-record { color: #ffb020 !important; font-weight: 700; }
+
+/* ---------- Rewind + freed ---------- */
+.cs-rewind-pill {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9995; margin: 0;
+  padding: 8px 18px; border-radius: 999px; background: #22a565; color: #fff; font-weight: 600;
+  animation: cs-rewind-pulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes cs-rewind-pulse { to { box-shadow: 0 0 0 8px rgba(34, 165, 101, 0.2); } }
+.cs-freed { background: rgba(0, 0, 0, 0.35); }
+.cs-freed-score b { color: #22a565; }
+@media (prefers-reduced-motion: reduce) {
+  .cs-hydra, .cs-404-code, .cs-rewind-pill { animation: none; }
+}
+
+/* ---------- « Tout accepter » trap: mini-cookies ---------- */
+.cs-mini-cookie {
+  position: absolute; display: grid; place-items: center; font-size: 26px; line-height: 1;
+  border-radius: 50%; background: rgba(201, 138, 62, 0.18); border: 1px dashed rgba(201, 138, 62, 0.7);
+  animation: cs-cookie-bob 1.6s ease-in-out infinite alternate;
+}
+@keyframes cs-cookie-bob { to { rotate: 14deg; } }
+@media (prefers-reduced-motion: reduce) { .cs-mini-cookie { animation: none; } }
