@@ -8,8 +8,8 @@ const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], 
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "CodePulse — Nuit de l'Info 2026",
-  description: "Le projet de l'équipe CodePulse pour la Nuit de l'Info 2026.",
+  title: "CodePulse",
+  description: "Un site propre, calme et parfaitement stable. À condition de ne pas toucher au bouton.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -30,32 +30,15 @@ body {
 a { color: inherit; }
 #cs-shake-root { height: 100%; }
 
-/* Full-screen frame: exactly 100% width × 100% height, no scroll. */
-.screen { width: 100vw; height: 100vh; height: 100dvh; padding: clamp(8px, 1.4vw, 18px); display: flex; }
-.browser {
-  flex: 1; display: flex; flex-direction: column; overflow: hidden;
-  background: var(--frame); border: 1px solid var(--line); border-radius: 18px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
-}
-.browser-bar { position: relative; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; padding: 0 16px; background: var(--bar); border-bottom: 1px solid var(--line); }
-.url {
-  width: min(460px, 60%); text-align: center; background: var(--bg); color: var(--mute);
-  border-radius: 20px; padding: 4px 14px; font: 13px var(--font-mono), ui-monospace, monospace;
-  transition: color 0.2s;
-}
-.url.is-bad { color: var(--hit); }
-.dots { position: absolute; right: 16px; display: flex; gap: 8px; }
-.dots i { width: 12px; height: 12px; border-radius: 50%; background: #5b626c; opacity: 0.6; }
-.dots i:last-child { background: var(--brand); opacity: 1; }
-
-.browser-body {
-  flex: 1; display: grid; grid-template-rows: auto 1fr; gap: clamp(12px, 2vh, 24px);
-  padding: clamp(16px, 3vw, 40px); overflow: hidden;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+/* A normal full-screen site: header + hero, exactly one screen, no scroll. */
+.site {
+  height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto 1fr;
+  padding: 0 clamp(16px, 4vw, 56px) clamp(16px, 3vh, 32px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
-.topnav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; }
+.topnav { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .topnav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .topnav ul a { display: inline-block; padding: 5px 12px; border-radius: 20px; text-decoration: none; font-weight: 600; font-size: 15px; }
 .topnav ul a:hover { background: var(--line); }
