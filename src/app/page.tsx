@@ -2,12 +2,6 @@ import Link from "next/link";
 import BigButton from "@/components/BigButton";
 import UrlPill from "@/components/UrlPill";
 
-const cards = [
-  { n: 1, t: "Accessible", p: "Lisible au clavier comme au lecteur d'écran." },
-  { n: 2, t: "Rapide", p: "Des pages statiques qui s'affichent en un éclair." },
-  { n: 3, t: "Sobre", p: "Zéro traqueur. Enfin… pour l'instant." },
-];
-
 export default function Home() {
   return (
     <div className="screen">
@@ -36,15 +30,6 @@ export default function Home() {
               <p className="lead">Une nuit, une équipe, un défi national. Tout fonctionne. Rien ne peut mal tourner. À condition de ne pas toucher au bouton.</p>
             </div>
             <BigButton />
-          </section>
-
-          <section className="cards" aria-label="Nos principes">
-            {cards.map((c) => (
-              <article key={c.t} className="card">
-                <h3><span className="num">{c.n}</span>{c.t}</h3>
-                <p>{c.p}</p>
-              </article>
-            ))}
           </section>
         </div>
       </div>

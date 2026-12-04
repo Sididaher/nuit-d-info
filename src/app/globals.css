@@ -40,7 +40,7 @@ a { color: inherit; }
 .dots i:last-child { background: var(--hit); opacity: 1; }
 
 .browser-body {
-  flex: 1; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(12px, 2vh, 24px);
+  flex: 1; display: grid; grid-template-rows: auto 1fr; gap: clamp(12px, 2vh, 24px);
   padding: clamp(16px, 3vw, 40px); overflow: hidden;
   background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 22px 22px;
@@ -58,20 +58,8 @@ a { color: inherit; }
 .hero h1 { font-size: clamp(30px, 4.6vw, 60px); line-height: 1.05; margin: 0 0 14px; text-wrap: balance; }
 .lead { color: var(--mute); font-size: clamp(15px, 1.3vw, 18px); max-width: 52ch; margin: 0; }
 
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.card { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-.card h3 { margin: 0 0 4px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
-.card p { margin: 0; color: var(--mute); font-size: 14px; }
-.num { width: 24px; height: 24px; border-radius: 50%; background: var(--hit); color: #fff; display: inline-grid; place-items: center; font-size: 13px; flex: none; }
-.card:last-child .num { background: var(--free); }
 
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; justify-items: start; }
-  .cards { grid-template-columns: 1fr; }
-  .cards .card:nth-child(n + 2) { display: none; }
   .topnav ul { display: none; }
-}
-@media (max-height: 620px) {
-  .cards { display: none; }
-  .browser-body { grid-template-rows: auto 1fr; }
 }

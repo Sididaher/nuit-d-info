@@ -102,7 +102,7 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 .cs-pop button { font: inherit; font-weight: 600; border: 0; border-radius: 20px; padding: 7px 16px; cursor: pointer; }
 
 .cs-ad {
-  top: 16%; right: 6%; width: min(230px, 40vw); padding: 16px; border-radius: 10px; text-align: center;
+  top: 32%; right: 6%; width: min(230px, 40vw); padding: 16px; border-radius: 10px; text-align: center;
   background: var(--warn); color: #121417; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); rotate: 3deg;
 }
 .cs-ad p { margin: 0 0 8px; font-weight: 600; }
@@ -110,7 +110,7 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 .cs-ad button { background: #121417; color: var(--warn); }
 
 .cs-newsletter {
-  top: 24%; left: 50%; width: min(360px, 80vw); margin-left: calc(min(360px, 80vw) / -2);
+  top: 30%; left: 50%; width: min(360px, 80vw); margin-left: calc(min(360px, 80vw) / -2);
   padding: 22px 22px 20px; border-radius: 14px; background: var(--frame); color: var(--ink);
   border: 2px solid var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
@@ -120,24 +120,24 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 .cs-close { position: absolute; top: 8px; right: 8px; padding: 2px 8px !important; background: transparent; color: var(--mute); font-size: 14px; }
 
 .cs-cookies {
-  left: 4%; right: 4%; bottom: 18%; padding: 16px 20px; border-radius: 12px;
+  left: 4%; right: 4%; top: 9%; padding: 16px 20px; border-radius: 12px;
   background: var(--hit); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
 }
 .cs-cookies p { margin: 0; font-weight: 600; font-size: 17px; flex: 1; }
 /* « Tout accepter »: big, tempting… and a trap (heals the banner, drops mini-cookies). */
 .cs-accept {
-  position: absolute; top: -50px; left: 28px; background: #fff; color: var(--hit);
+  position: absolute; bottom: -50px; left: 28px; background: #fff; color: var(--hit);
   font-size: 16px !important; padding: 10px 22px !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
-/* The tiny "Refuser" tab sits on top of the banner: the boss's weak point (it flees). */
+/* The tiny "Refuser" tab hangs under the banner: the boss's weak point (it flees). */
 .cs-refuse {
-  position: absolute; top: -40px; right: 28px; background: #121417; color: #fff;
+  position: absolute; bottom: -40px; right: 28px; background: #121417; color: #fff;
   border: 1px solid var(--hit) !important; font-size: 13px !important; padding: 6px 12px !important;
 }
 
 .cs-toast {
-  top: 9%; left: 5%; padding: 10px 16px; border-radius: 10px; background: #121417; color: #ff6b52;
+  bottom: 24%; left: 5%; padding: 10px 16px; border-radius: 10px; background: #121417; color: #ff6b52;
   border: 1px solid var(--hit); font: 600 14px var(--font-mono), ui-monospace, monospace;
 }
 
