@@ -14,11 +14,10 @@ import { HYDRA_MAX_DEPTH, childCenters, createHydra } from "./bosses/confirmHydr
 import { TRAP_COOKIES, TRAP_HEAL, cookieSpots, createCookie } from "./bricks/cookieTrap";
 import { saveBest } from "./persistence";
 import { playRewind } from "./story/rewind";
-import { FINAL_LEVEL, logForType, nextLevel } from "./levels";
+import { logForType } from "./logs";
 import { isMuted, setMuted } from "./audio/synth";
 
 const KEY_SPEED = 1100; // px/s for keyboard paddle control
-const LEVEL_SPEED_STEP = 0.07; // +7 % ball speed per level
 const MAX_SPEED_FACTOR = 1.6;
 const SPEED_UP = 1.02; // +2 % per brick broken
 const MAX_COLLISIONS_PER_STEP = 4;
@@ -42,16 +41,13 @@ export class Engine {
   private shake = 0;
   private timers: Partial<Record<PowerUpId, number>> = {};
   private armed404 = false;
-  private colors = { ink: "#eef0f3", accent: "#ff4d2e", pierce: "#22a565" };
+  private colors = { ink: "#e6ebf2", accent: "#ff7a66", pierce: "#2fa774" };
   private nextId = 0;
   private finalStarted = false; // final boss « Êtes-vous sûr ? » spawned
   private spawnLayer: HTMLElement | null = null; // engine-made bricks (boss dialogs, mini-cookies)
   private playTime = 0; // seconds spent in "playing"
   private bestCombo = 1;
   private cancelRewind: (() => void) | null = null;
-  private level = 1;
-  private levelSpeed = 0;
-  private dormantHosts = new Set<HTMLElement>(); // pop-ups / elements waiting for their level
   private interrupted = false; // a new round started during this update: stop moving old balls
   private shakeRoot: HTMLElement | null = null;
   private reducedMQ: MediaQueryList | null = null;
@@ -99,7 +95,6 @@ export class Engine {
     this.shakeRoot = document.getElementById("cs-shake-root");
     this.reducedMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.rescan();
-    this.setupLevels();
     w.resetBall();
 
     this.input.attach();
@@ -125,11 +120,6 @@ export class Engine {
       b.el.style.visibility = "";
       b.el.style.translate = "";
     }
-    for (const host of this.dormantHosts) {
-      host.style.visibility = "";
-      for (const a of host.getAnimations?.() ?? []) a.cancel();
-    }
-    this.dormantHosts.clear();
     Object.assign(this.world, { bricks: [], shards: [], capsules: [] });
     this.brokenStack = [];
     this.setShake(0);
@@ -324,7 +314,7 @@ export class Engine {
     const pts = b.points * combo;
     if (!b.data.spawned) w.broken++; // % destroyed counts the site only
     w.score += pts;
-    w.speed = Math.min(w.speed * SPEED_UP, this.levelSpeed * MAX_SPEED_FACTOR);
+    w.speed = Math.min(w.speed * SPEED_UP, w.baseSpeed * MAX_SPEED_FACTOR);
     const size = Math.sqrt(b.rect.w * b.rect.h);
     burst(w.shards, b.rect, b.color, clamp(Math.round(size / 6), 8, 40), 1);
     this.shake = Math.min(1, this.shake + 0.2 + size / 1400);
@@ -369,9 +359,7 @@ export class Engine {
     this.events.emit({ t: "score", score: w.score, combo });
     this.emitProgress();
     if (w.aliveCount === 0 && this.phase !== "cleared") {
-      const next = nextLevel(w.bricks.filter((t) => t.data.dormant).map((t) => t.data.level ?? 1), this.level);
-      if (next !== null) this.startLevel(next);
-      else if (!this.finalStarted) this.startFinalBoss();
+      if (!this.finalStarted) this.startFinalBoss();
       else this.victory();
     }
   }
@@ -382,72 +370,15 @@ export class Engine {
     const w = this.world;
     this.finalStarted = true;
     this.spawnHydra(0, w.w / 2, Math.max(150, w.h * 0.3));
-    this.beginRound(FINAL_LEVEL);
+    // The boss appears: ball back on the paddle so the player can aim.
+    this.interrupted = true;
+    this.resetRound();
+    this.events.emit({ t: "pickup", label: "Êtes-vous sûr ?", kind: "malus" });
     this.log("Boîte de dialogue détectée : « Êtes-vous sûr ? »", "warn");
     sfx.bossHit();
     this.shake = Math.min(1, this.shake + 0.6);
   }
 
-  // ---------- levels ----------
-
-  /** Keeps only the first level solid; later pop-ups / elements wait (hidden) for their turn. */
-  private setupLevels(): void {
-    const bricks = this.world.bricks;
-    this.level = bricks.reduce((m, b) => Math.min(m, b.data.level ?? 1), Infinity);
-    if (!Number.isFinite(this.level)) this.level = 1;
-    this.levelSpeed = this.world.baseSpeed;
-    const hosts = new Set<HTMLElement>();
-    for (const b of bricks) {
-      if ((b.data.level ?? 1) <= this.level) continue;
-      b.alive = false;
-      b.data.dormant = true;
-      hosts.add(b.el.closest<HTMLElement>("[data-level]") ?? b.el);
-    }
-    for (const host of hosts) {
-      this.dormantHosts.add(host);
-      if (this.reduced() || !host.animate) { host.style.visibility = "hidden"; continue; }
-      host.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(0.85)" }], { duration: 320, easing: "ease-in", fill: "forwards" });
-      // A timer, not onfinish: animations freeze in background tabs, timers still run.
-      window.setTimeout(() => { if (this.dormantHosts.has(host)) host.style.visibility = "hidden"; }, 340);
-    }
-    this.events.emit({ t: "level", level: this.level });
-    if (hosts.size) this.log(`${hosts.size} éléments intrusifs en embuscade…`, "warn");
-  }
-
-  /** Next wave: its pop-ups come back on screen and become solid. */
-  private startLevel(n: number): void {
-    const woken = new Set<HTMLElement>();
-    for (const b of this.world.bricks) {
-      if (!b.data.dormant || b.data.level !== n) continue;
-      const host = b.el.closest<HTMLElement>("[data-level]") ?? b.el;
-      if (!woken.has(host)) {
-        woken.add(host);
-        this.dormantHosts.delete(host);
-        host.style.visibility = "";
-        for (const a of host.getAnimations?.() ?? []) a.cancel(); // drop the fade-out fill
-        if (!this.reduced() && host.animate) {
-          host.animate([{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(0.2, 1.5, 0.4, 1)" });
-        }
-      }
-      b.data.dormant = false;
-      b.alive = true;
-      const r = b.el.getBoundingClientRect();
-      b.rect = { x: r.left, y: r.top, w: r.width, h: r.height };
-    }
-    this.beginRound(n);
-    this.log(`Pop-up détectée ! Niveau ${n}`, "warn");
-    sfx.malus();
-  }
-
-  /** Common to every level start: ball back on the paddle, a bit faster each level. */
-  private beginRound(level: number): void {
-    const w = this.world;
-    this.level = level;
-    this.levelSpeed = w.baseSpeed * (1 + LEVEL_SPEED_STEP * (level - 1));
-    this.interrupted = true;
-    this.events.emit({ t: "level", level });
-    this.resetRound();
-  }
 
   private spawnHydra(depth: number, cx: number, cy: number): void {
     this.world.bricks.push(createHydra(this.layer(), depth, cx, cy, this.spawnBounds(), this.nextId++));
@@ -606,7 +537,7 @@ export class Engine {
     this.armed404 = false;
     w.capsules = [];
     w.setPaddleWidth(w.paddle.baseW);
-    w.speed = this.levelSpeed || w.baseSpeed;
+    w.speed = w.baseSpeed;
     w.resetBall();
     this.emitPowerUps();
     this.setPhase("ready");
@@ -645,7 +576,7 @@ export class Engine {
       ctx.fill();
     }
 
-    const c = this.timers.displayNone ? this.colors.pierce : this.armed404 ? "#ffb020" : this.colors.accent;
+    const c = this.timers.displayNone ? this.colors.pierce : this.armed404 ? "#f2b84b" : this.colors.accent;
     ctx.fillStyle = c;
     for (const b of balls) {
       // Cheap glow (shadowBlur is slow on many GPUs): a translucent halo + the ball.
@@ -666,11 +597,11 @@ export class Engine {
     const bw = Math.min(260, b.rect.w * 0.6);
     const x = b.rect.x + (b.rect.w - bw) / 2;
     const y = b.rect.y - 22;
-    ctx.fillStyle = "rgba(14,16,19,0.85)";
+    ctx.fillStyle = "rgba(15,22,35,0.88)";
     ctx.beginPath();
     ctx.roundRect(x - 4, y - 16, bw + 8, 30, 8);
     ctx.fill();
-    ctx.fillStyle = "#ff4d2e";
+    ctx.fillStyle = "#ef5b52";
     ctx.fillRect(x, y + 2, (bw * b.hp) / b.maxHp, 6);
     ctx.strokeStyle = "rgba(255,255,255,0.3)";
     ctx.strokeRect(x, y + 2, bw, 6);

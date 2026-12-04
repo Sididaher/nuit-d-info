@@ -67,7 +67,7 @@ export default function CasseSiteRoot() {
     if (phase !== "idle") wasActive.current = true;
     else if (wasActive.current) {
       wasActive.current = false;
-      useHud.getState().set({ story: "calm", score: 0, destroyedPct: 0, combo: 1, lives: 3, powerUps: [], pickup: null, log: [], level: 1 });
+      useHud.getState().set({ story: "calm", score: 0, destroyedPct: 0, combo: 1, lives: 3, powerUps: [], pickup: null, log: [] });
     }
   }, [phase]);
 
@@ -93,7 +93,7 @@ export default function CasseSiteRoot() {
               <li><span aria-hidden="true">💥</span>Détruisez le site<small>chaque élément est une brique</small></li>
               <li><span aria-hidden="true">♥</span>Gardez vos vies<small>3 balles, pas une de plus</small></li>
             </ol>
-            <p className="cs-levels-line">Niveau 1 Contenu → 2 Cookies → 3 Newsletter → Boss « Êtes-vous sûr ? »</p>
+            <p className="cs-levels-line">Point faible des cookies : le petit « Refuser » · boss final : « Êtes-vous sûr ? »</p>
             <button type="button" className="cs-play" autoFocus onClick={play}>Jouer ▶</button>
           </div></div>
         )}

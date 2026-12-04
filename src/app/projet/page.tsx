@@ -12,6 +12,12 @@ export const metadata: Metadata = {
   description: "« Le Web Pénible doit tomber » : un casse-briques où chaque élément du site est une brique. Défi Capgemini, Nuit de l'Info 2026.",
 };
 
+const why = [
+  { i: "💥", t: "Se défouler", p: "Transformer une frustration universelle en plaisir de jeu : chaque pop-up détruite est une petite revanche." },
+  { i: "🔍", t: "Ouvrir les yeux", p: "Faire reconnaître les « dark patterns » : le gros « Tout accepter » est un piège, le petit « Refuser » est le point faible." },
+  { i: "🌱", t: "Montrer l'exemple", p: "Le site lui-même est calme, rapide, accessible et sans traqueur : c'est le Web que l'on retrouve à la fin." },
+];
+
 const acts = [
   { n: "01", t: "Calme", p: "Un site propre, sobre, en plein écran. Un seul gros bouton… qu'il ne faut surtout pas toucher." },
   { n: "02", t: "Glitch", p: "Clic. L'écran se déchire : RGB décalé, lignes de balayage, titre découpé. L'URL devient codepulse.app/?infected." },
@@ -84,6 +90,19 @@ export default function Projet() {
             Un casse-briques où la page elle-même est le niveau. Cookies, pop-ups, pubs et « Êtes-vous sûr ? » ont infecté le site :
             cassez-les tous, puis regardez le site se reconstruire, enfin propre.
           </p>
+        </section>
+
+        <section aria-labelledby="h-pourquoi">
+          <h2 id="h-pourquoi">Pourquoi ce projet ?</h2>
+          <p className="pj-why-lead">
+            Bannières cookies, pop-ups, « Êtes-vous sûr ? » : on les ferme des dizaines de fois par jour, souvent sans lire.
+            Plutôt que de subir ce Web pénible, nous avons voulu le casser — littéralement.
+          </p>
+          <div className="pj-grid pj-why">
+            {why.map((w) => (
+              <article key={w.t} className="pj-card"><span className="pj-why-icon" aria-hidden="true">{w.i}</span><h3>{w.t}</h3><p>{w.p}</p></article>
+            ))}
+          </div>
         </section>
 
         <section aria-labelledby="h-actes">

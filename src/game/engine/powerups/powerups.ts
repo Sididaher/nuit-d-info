@@ -47,7 +47,7 @@ export function drawCapsules(ctx: CanvasRenderingContext2D, caps: Capsule[]): vo
   ctx.textBaseline = "middle";
   for (const c of caps) {
     const def = POWERUPS[c.id];
-    ctx.fillStyle = def.kind === "bonus" ? "#22a565" : "#ff4d2e";
+    ctx.fillStyle = def.kind === "bonus" ? "#2fa774" : "#ef5b52";
     ctx.beginPath();
     ctx.roundRect(c.x, c.y, c.w, c.h, c.h / 2);
     ctx.fill();

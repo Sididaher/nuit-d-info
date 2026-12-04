@@ -29,7 +29,6 @@ export function useEngine(canvasRef: RefObject<HTMLCanvasElement | null>): RefOb
         case "pickup": set({ pickup: { label: e.label, kind: e.kind, at: performance.now() } }); break;
         case "summary": set({ summary: e.summary }); break;
         case "freed": set({ freed: true }); break;
-        case "level": set({ level: e.level }); break;
         case "muted": set({ muted: e.muted }); break;
         case "log": {
           const line = { id: ++logId, text: e.text, kind: e.kind };

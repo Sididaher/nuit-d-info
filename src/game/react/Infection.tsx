@@ -28,13 +28,13 @@ export default function Infection() {
 
       {popups && (
         <div className="cs-infection" aria-live="polite">
-          <aside className="cs-pop cs-ad" data-level="1" data-log="Publicité supprimée" style={{ animationDelay: "0ms" }}>
+          <aside className="cs-pop cs-ad" data-log="Publicité supprimée" style={{ animationDelay: "0ms" }}>
             <p className="cs-ad-title">PUB !!</p>
             <p>Félicitations, vous avez gagné !</p>
             <button type="button">Réclamer</button>
           </aside>
 
-          <div className="cs-pop cs-newsletter" data-group="newsletter" data-level="3" data-log="Newsletter neutralisée" role="dialog" aria-label="Newsletter" style={{ animationDelay: "180ms" }}>
+          <div className="cs-pop cs-newsletter" data-group="newsletter" data-log="Newsletter neutralisée" role="dialog" aria-label="Newsletter" style={{ animationDelay: "180ms" }}>
             <button type="button" className="cs-close" aria-label="Fermer" data-weak="newsletter">✕</button>
             <h3>Abonnez-vous à la newsletter !</h3>
             <input type="email" placeholder="votre@email.fr" aria-label="E-mail" readOnly />
@@ -48,7 +48,7 @@ export default function Infection() {
             data-hp="9"
             data-group="cookies"
             data-label="Bannière Cookies"
-            data-level="2"
+           
             data-log="Bannière cookies détruite"
             style={{ animationDelay: "360ms" }}
           >
@@ -57,7 +57,7 @@ export default function Infection() {
             <button type="button" className="cs-refuse" data-weak="cookies" data-weak-dmg="3">Refuser</button>
           </div>
 
-          <p className="cs-pop cs-toast" data-level="1" data-log="Session expirée… expulsée" style={{ animationDelay: "540ms" }}>Votre session a expiré.</p>
+          <p className="cs-pop cs-toast" data-log="Session expirée… expulsée" style={{ animationDelay: "540ms" }}>Votre session a expiré.</p>
         </div>
       )}
     </>

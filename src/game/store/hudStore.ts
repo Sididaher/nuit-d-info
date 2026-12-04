@@ -20,7 +20,6 @@ export interface HudState {
   pickup: Pickup | null;
   summary: Summary | null; // end-of-game stats (404 screen, freed screen)
   freed: boolean; // rewind finished: "Site libéré" screen
-  level: number;
   log: LogLine[];
   muted: boolean;
   intro: boolean; // "how to play" card before the first game
@@ -38,7 +37,6 @@ export const useHud = create<HudState>((set) => ({
   pickup: null,
   summary: null,
   freed: false,
-  level: 1,
   log: [],
   muted: false,
   intro: false,

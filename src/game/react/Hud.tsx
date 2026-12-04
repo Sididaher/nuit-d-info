@@ -5,7 +5,6 @@ import type { Engine } from "@/game/engine/Engine";
 import type { Summary } from "@/game/engine/types";
 import { useHud } from "@/game/store/hudStore";
 import { POWERUPS } from "@/game/engine/powerups/powerups";
-import { LEVELS } from "@/game/engine/levels";
 import { INFECT_EVENT } from "./constants";
 
 const AUTO_REWIND_MS = 4500;
@@ -26,21 +25,14 @@ export function formatTime(s: number): string {
 }
 
 export default function Hud({ engineRef }: { engineRef: RefObject<Engine | null> }) {
-  const { phase, score, lives, destroyedPct, combo, powerUps, pickup, summary, level, log, muted } = useHud();
+  const { phase, score, lives, destroyedPct, combo, powerUps, pickup, summary, log, muted } = useHud();
   const engine = () => engineRef.current;
-  const lvl = LEVELS[level - 1] ?? LEVELS[0];
   const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
   return (
     <>
       {pickup && (
         <p key={pickup.at} className={`cs-pickup ${pickup.kind}`} aria-live="polite">{pickup.label}</p>
-      )}
-      {phase !== "rewind" && (
-        <p key={`lvl-${level}`} className={`cs-level-banner${level === LEVELS.length ? " boss" : ""}`} aria-live="polite">
-          <small>{level === LEVELS.length ? "Niveau final" : `Niveau ${level}`}</small>
-          {lvl.name}
-        </p>
       )}
       {powerUps.length > 0 && (
         <ul className="cs-powerups" aria-label="Bonus actifs">
@@ -54,7 +46,6 @@ export default function Hud({ engineRef }: { engineRef: RefObject<Engine | null>
         <p className="cs-rewind-pill" role="status">⟲ Nettoyage du site…</p>
       ) : (
         <div className="cs-hud" role="status">
-          <span className="cs-hud-item cs-hud-level" title={lvl.name}>Niv. <b>{level}</b>/{LEVELS.length} <em>{lvl.short}</em></span>
           <span className="cs-hud-item">Score <b>{score}</b>{combo > 1 && <em className="cs-combo">×{combo}</em>}</span>
           <span className="cs-hud-item cs-lives" aria-label={`${lives} vies`}>
             {"♥".repeat(Math.max(0, lives))}<i>{"♥".repeat(Math.max(0, 3 - lives))}</i>
@@ -106,7 +97,7 @@ export default function Hud({ engineRef }: { engineRef: RefObject<Engine | null>
         <div className="cs-modal cs-over"><div>
           <p className="cs-over-icon" aria-hidden="true">✕</p>
           <h2>Le Web pénible a gagné… cette fois.</h2>
-          <p>Score : <b>{score}</b> · {destroyedPct} % du site détruit · niveau {level}</p>
+          <p>Score : <b>{score}</b> · {destroyedPct} % du site détruit</p>
           <div className="cs-modal-actions">
             <button type="button" autoFocus onClick={() => engine()?.retry()}>Continuer (3 vies)</button>
             <button type="button" className="ghost" onClick={() => restartGame(engine())}>Recommencer</button>

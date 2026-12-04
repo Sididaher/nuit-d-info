@@ -1,6 +1,5 @@
 import type { Brick, BrickType, Rect } from "../types";
 import { BEHAVIORS } from "./behaviors";
-import { levelOf } from "../levels";
 
 export const AUTO_SELECTOR = "nav, header, h1, h2, h3, p, img, button, a, input, li, figure, [data-brick]";
 
@@ -15,7 +14,7 @@ const TYPE_BY_TAG: Record<string, BrickType> = {
 
 const MIN_W = 24;
 const MIN_H = 12;
-const FALLBACK_COLOR = "#ff4d2e";
+const FALLBACK_COLOR = "#ef5b52";
 
 export interface ScanOptions {
   root: ParentNode;
@@ -62,7 +61,6 @@ export function scanBricks({ root, viewport, maxBottom, startId }: ScanOptions):
     const hp = Number(el.dataset.hp) > 0 ? Number(el.dataset.hp) : def.hp;
     const color = !isTransparent(cs.backgroundColor) ? cs.backgroundColor : cs.color || FALLBACK_COLOR;
     const groupEl = el.closest<HTMLElement>("[data-group]");
-    const levelEl = el.closest<HTMLElement>("[data-level]");
     bricks.push({
       id: id++, el, rect, type, hp, maxHp: hp, points: def.points, alive: true, color,
       data: {
@@ -72,7 +70,6 @@ export function scanBricks({ root, viewport, maxBottom, startId }: ScanOptions):
         weakDmg: Number(el.dataset.weakDmg) || undefined,
         label: el.dataset.label,
         trap: el.dataset.trap,
-        level: levelOf(type, levelEl?.dataset.level),
         log: el.closest<HTMLElement>("[data-log]")?.dataset.log,
       },
     });

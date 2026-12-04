@@ -1,15 +1,24 @@
-/* Storyboard look: night background, browser-window frame, impact red, "freed" green, ad yellow. */
+/*
+ * Calm, professional palette: deep slate navy + one quiet blue for the site itself.
+ * Loud colours (coral, amber) are reserved for the "annoying web" — the contrast IS the story:
+ * a calm site, then the chaos, then calm again.
+ */
 :root {
-  --bg: #0e1013;
-  --frame: #171a1f;
-  --bar: #1f242b;
-  --ink: #eef0f3;
-  --mute: #a3aab4;
-  --line: #2c323a;
-  --soft: #1b1f24;
-  --hit: #ff4d2e;
-  --free: #22a565;
-  --warn: #ffb020;
+  --bg: #0f1623;
+  --frame: #151e2d;
+  --bar: #1b2536;
+  --ink: #e6ebf2;
+  --mute: #94a3b8;
+  --line: #27344a;
+  --soft: #182233;
+  --brand: #6b93ff; /* text, icons, rings */
+  --brand-soft: #a9c1ff;
+  --brand-deep: #3d63db; /* filled buttons (white text ≥ 4.5:1) */
+  --hit: #ef5b52; /* the annoying web, damage */
+  --hit-soft: #ff8a7f;
+  --free: #2fa774;
+  --free-soft: #6fd3a5;
+  --warn: #f2b84b;
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; height: 100%; }
@@ -37,7 +46,7 @@ a { color: inherit; }
 .url.is-bad { color: var(--hit); }
 .dots { position: absolute; right: 16px; display: flex; gap: 8px; }
 .dots i { width: 12px; height: 12px; border-radius: 50%; background: #5b626c; opacity: 0.6; }
-.dots i:last-child { background: var(--hit); opacity: 1; }
+.dots i:last-child { background: var(--brand); opacity: 1; }
 
 .browser-body {
   flex: 1; display: grid; grid-template-rows: auto 1fr; gap: clamp(12px, 2vh, 24px);
@@ -50,7 +59,7 @@ a { color: inherit; }
 .topnav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
 .topnav ul a { display: inline-block; padding: 5px 12px; border-radius: 20px; text-decoration: none; font-weight: 600; font-size: 15px; }
 .topnav ul a:hover { background: var(--line); }
-.logo { font-weight: 700; font-size: 19px; text-decoration: none; color: var(--hit) !important; }
+.logo { font-weight: 700; font-size: 19px; text-decoration: none; color: var(--brand) !important; }
 
 .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(16px, 4vw, 56px); }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 4px 14px; border-radius: 20px; background: var(--soft); border: 1px solid var(--line); font-size: 14px; font-weight: 600; }
