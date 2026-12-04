@@ -7,7 +7,7 @@
 .btn3d {
   position: relative; width: var(--size); height: var(--size); border-radius: 50%; border: 0; padding: 0;
   cursor: pointer; background: radial-gradient(circle at 50% 60%, #22377a, #14214d);
-  box-shadow: 0 26px 40px rgba(0, 0, 0, 0.55), 0 0 0 10px #1e293b, 0 0 0 12px #2a3850;
+  box-shadow: 0 26px 40px rgba(15, 23, 42, 0.28), 0 0 0 10px #e8edf5, 0 0 0 12px #d5dce8;
   transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d;
   transition: transform 0.12s ease-out;
 }
@@ -20,7 +20,7 @@
 .btn3d-label { color: #fff; font-weight: 700; font-size: calc(var(--size) * 0.095); line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); text-align: center; }
 .btn3d:hover .btn3d-top { transform: translateY(-19px) translateZ(24px); }
 .btn3d:active .btn3d-top, .is-pressed .btn3d-top { transform: translateY(-3px) translateZ(4px); }
-.btn3d:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 16px; }
+.btn3d:focus-visible { outline: 3px solid var(--brand); outline-offset: 16px; }
 .btn3d:disabled { cursor: default; }
 .btn3d-ring {
   position: absolute; width: var(--size); height: var(--size); border-radius: 50%; border: 2px solid var(--brand);
@@ -115,6 +115,7 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
   border: 2px solid var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
 .cs-newsletter h3 { margin: 0 0 12px; font-size: 20px; padding-right: 20px; }
+.cs-newsletter { border: 1px solid var(--line); }
 .cs-newsletter input { display: block; width: 100%; font: inherit; padding: 8px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 .cs-newsletter .cs-yellow { width: 100%; background: var(--warn); color: #101826; }
 .cs-close { position: absolute; top: 8px; right: 8px; padding: 2px 8px !important; background: transparent; color: var(--mute); font-size: 14px; }
@@ -202,11 +203,12 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 .cs-modal h2 { margin: 0 0 8px; font-size: 26px; }
 .cs-modal p { margin: 0 0 18px; color: var(--mute); }
 .cs-modal button { margin: 0 4px; padding: 10px 20px; }
-.cs-modal button.ghost { background: var(--line); }
+.cs-modal button.ghost { background: var(--bar); color: var(--ink); border: 1px solid var(--line); }
 .cs-modal button.green { background: var(--free); }
 .cs-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .cs-modal-actions button { margin: 0; }
-.cs-modal button:focus-visible, .cs-hud button:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 2px; }
+.cs-modal button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.cs-hud button:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 2px; }
 .cs-keys { margin: 16px 0 0 !important; font: 12px var(--font-mono), monospace; color: var(--mute); }
 .cs-over-icon { margin: 0 0 4px !important; font: 800 44px/1 var(--font-mono), monospace; color: var(--hit) !important; }
 .cs-autobar { display: block; height: 3px; margin-top: 16px; border-radius: 2px; background: var(--free); transform-origin: left; animation: cs-autobar linear forwards; }
@@ -222,7 +224,7 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 .cs-intro-kicker { margin: 0 0 8px !important; font: 600 12px var(--font-mono), monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand) !important; }
 .cs-intro p b { color: var(--ink); }
 .cs-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.cs-steps li { display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; align-items: center; background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 10px; font-weight: 700; font-size: 15px; }
+.cs-steps li { display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; align-items: center; background: var(--soft); border-radius: 12px; padding: 10px; font-weight: 700; font-size: 15px; }
 .cs-steps span { grid-row: span 2; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-deep); color: #fff; font-size: 17px; }
 .cs-steps small { font-weight: 400; font-size: 12px; color: var(--mute); }
 .cs-levels-line { font: 12px var(--font-mono), monospace; margin-bottom: 18px !important; }
@@ -289,7 +291,7 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 #cs-spawn-layer.is-leaving { opacity: 0; }
 .cs-hydra {
   position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 14px;
-  padding: 16px 18px; border-radius: 14px; background: var(--frame); border: 2px solid #eef0f3; color: #eef0f3;
+  padding: 16px 18px; border-radius: 14px; background: #151e2d; border: 2px solid #eef0f3; color: #eef0f3;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(255, 77, 46, 0.12);
   font-family: var(--font-plex), system-ui, sans-serif; animation: cs-pop 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
@@ -311,10 +313,10 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 }
 @keyframes cs-404-flicker { 0%, 92%, 100% { opacity: 1; transform: none; } 94% { opacity: 0.5; transform: translateX(3px); } 96% { opacity: 1; transform: translateX(-2px); } }
 .cs-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0 0 14px; }
-.cs-stats div { background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 8px 10px; text-align: left; }
+.cs-stats div { background: var(--soft); border-radius: 10px; padding: 8px 10px; text-align: left; }
 .cs-stats dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
 .cs-stats dd { margin: 2px 0 0; font: 700 20px var(--font-mono), monospace; }
-.cs-record { color: var(--warn) !important; font-weight: 700; }
+.cs-record { color: #a16207 !important; font-weight: 700; }
 
 /* ---------- Rewind + freed ---------- */
 .cs-rewind-pill {

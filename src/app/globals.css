@@ -1,23 +1,23 @@
 /*
- * Calm, professional palette: deep slate navy + one quiet blue for the site itself.
+ * Calm, professional palette: white background, slate text + one quiet blue for the site itself.
  * Loud colours (coral, amber) are reserved for the "annoying web" — the contrast IS the story:
  * a calm site, then the chaos, then calm again.
  */
 :root {
-  --bg: #0f1623;
-  --frame: #151e2d;
-  --bar: #1b2536;
-  --ink: #e6ebf2;
-  --mute: #94a3b8;
-  --line: #27344a;
-  --soft: #182233;
-  --brand: #6b93ff; /* text, icons, rings */
-  --brand-soft: #a9c1ff;
-  --brand-deep: #3d63db; /* filled buttons (white text ≥ 4.5:1) */
-  --hit: #ef5b52; /* the annoying web, damage */
-  --hit-soft: #ff8a7f;
-  --free: #2fa774;
-  --free-soft: #6fd3a5;
+  --bg: #ffffff;
+  --frame: #ffffff; /* cards, dialogs */
+  --bar: #f1f5f9;
+  --ink: #0f172a;
+  --mute: #5b6577; /* 5.9:1 on white */
+  --line: #e2e8f0;
+  --soft: #f4f6fa;
+  --brand: #3d63db; /* text, icons, rings (5.4:1 on white) */
+  --brand-soft: #a9c1ff; /* only on the dark game HUD */
+  --brand-deep: #2f53c9; /* filled buttons (white text ≥ 4.5:1) */
+  --hit: #e5484d; /* the annoying web, damage */
+  --hit-soft: #ff8a7f; /* only on dark surfaces */
+  --free: #1f8f5f;
+  --free-soft: #6fd3a5; /* only on dark surfaces */
   --warn: #f2b84b;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -35,7 +35,7 @@ a { color: inherit; }
   height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto;
   /* Bottom room = the paddle lane during the game, so every element above it can become a brick. */
   padding: 0 clamp(16px, 4vw, 56px) 112px;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.07) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
@@ -55,25 +55,25 @@ a { color: inherit; }
   border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px;
 }
 .search::placeholder { color: var(--mute); }
-.search:focus-visible, .btn-ghost:focus-visible, .btn-primary:focus-visible, .link-arrow:focus-visible { outline: 3px solid var(--brand-soft); outline-offset: 2px; }
+.search:focus-visible, .btn-ghost:focus-visible, .btn-primary:focus-visible, .link-arrow:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .btn-ghost, .btn-primary { font: inherit; font-weight: 600; border-radius: 999px; cursor: pointer; }
 .btn-ghost { font-size: 14px; padding: 7px 16px; background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .btn-ghost:hover { background: var(--soft); }
 
 .cta-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: clamp(16px, 3vh, 28px); }
-.btn-primary { font-size: 16px; padding: 12px 22px; border: 0; background: var(--brand-deep); color: #fff; box-shadow: 0 8px 24px rgba(61, 99, 219, 0.35); }
+.btn-primary { font-size: 16px; padding: 12px 22px; border: 0; background: var(--brand-deep); color: #fff; box-shadow: 0 8px 20px rgba(47, 83, 201, 0.25); }
 .btn-primary:hover { filter: brightness(1.1); }
-.link-arrow { font-weight: 600; color: var(--brand-soft); text-decoration: none; }
+.link-arrow { font-weight: 600; color: var(--brand); text-decoration: none; }
 .link-arrow:hover { text-decoration: underline; }
 
 .perks { display: flex; gap: 8px 18px; flex-wrap: wrap; list-style: none; margin: clamp(14px, 2.5vh, 24px) 0 0; padding: 0; }
 .perks li { display: inline-flex; align-items: center; gap: 8px; color: var(--mute); font-size: 14px; font-weight: 600; }
-.perks li::before { content: "✓"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(47, 167, 116, 0.18); color: var(--free-soft); font-size: 12px; }
+.perks li::before { content: "✓"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(31, 143, 95, 0.12); color: var(--free); font-size: 12px; }
 
 .clients { display: flex; align-items: center; justify-content: center; gap: 12px 28px; flex-wrap: wrap; padding: 14px 0 0; border-top: 1px solid var(--line); }
 .clients p { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--mute); }
 .clients ul { display: flex; gap: 10px 28px; flex-wrap: wrap; justify-content: center; list-style: none; margin: 0; padding: 0; }
-.clients li { font: 700 18px var(--font-mono), monospace; letter-spacing: -0.02em; color: #5d6b82; }
+.clients li { font: 700 18px var(--font-mono), monospace; letter-spacing: -0.02em; color: #64748b; }
 
 
 @media (max-width: 980px) {
