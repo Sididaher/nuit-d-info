@@ -14,8 +14,11 @@ import { HYDRA_MAX_DEPTH, childCenters, createHydra } from "./bosses/confirmHydr
 import { TRAP_COOKIES, TRAP_HEAL, cookieSpots, createCookie } from "./bricks/cookieTrap";
 import { saveBest } from "./persistence";
 import { playRewind } from "./story/rewind";
+import { FINAL_LEVEL, logForType, nextLevel } from "./levels";
+import { isMuted, setMuted } from "./audio/synth";
 
-const KEY_SPEED = 900; // px/s for keyboard paddle control
+const KEY_SPEED = 1100; // px/s for keyboard paddle control
+const LEVEL_SPEED_STEP = 0.07; // +7 % ball speed per level
 const MAX_SPEED_FACTOR = 1.6;
 const SPEED_UP = 1.02; // +2 % per brick broken
 const MAX_COLLISIONS_PER_STEP = 4;
@@ -46,6 +49,12 @@ export class Engine {
   private playTime = 0; // seconds spent in "playing"
   private bestCombo = 1;
   private cancelRewind: (() => void) | null = null;
+  private level = 1;
+  private levelSpeed = 0;
+  private dormantHosts = new Set<HTMLElement>(); // pop-ups / elements waiting for their level
+  private interrupted = false; // a new round started during this update: stop moving old balls
+  private shakeRoot: HTMLElement | null = null;
+  private reducedMQ: MediaQueryList | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
@@ -61,6 +70,11 @@ export class Engine {
       letters: (b) => letters(this.world.shards, b),
       shake: (n) => { this.shake = Math.min(1, this.shake + n); },
     };
+    // Mouse capture lost (Échap, Alt+Tab…): pause, so the player never loses control silently.
+    this.input.onLockLost = () => {
+      if (this.phase === "playing" || this.phase === "ready") this.setPhase("paused");
+    };
+    this.input.onMute = () => this.toggleMute();
   }
 
   // ---------- lifecycle ----------
@@ -82,7 +96,10 @@ export class Engine {
     this.finalStarted = false;
     this.playTime = 0;
     this.bestCombo = 1;
+    this.shakeRoot = document.getElementById("cs-shake-root");
+    this.reducedMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.rescan();
+    this.setupLevels();
     w.resetBall();
 
     this.input.attach();
@@ -108,6 +125,11 @@ export class Engine {
       b.el.style.visibility = "";
       b.el.style.translate = "";
     }
+    for (const host of this.dormantHosts) {
+      host.style.visibility = "";
+      for (const a of host.getAnimations?.() ?? []) a.cancel();
+    }
+    this.dormantHosts.clear();
     Object.assign(this.world, { bricks: [], shards: [], capsules: [] });
     this.brokenStack = [];
     this.setShake(0);
@@ -121,6 +143,12 @@ export class Engine {
     this.world.lives = 3;
     this.events.emit({ t: "life", lives: 3 });
     this.resetRound();
+    this.input.requestLock(); // called from a click: allowed to capture the mouse again
+  }
+
+  toggleMute(): void {
+    setMuted(!isMuted());
+    this.events.emit({ t: "muted", muted: isMuted() });
   }
 
   /** Ending: from the 404 screen, every broken element flies back into place. */
@@ -148,7 +176,10 @@ export class Engine {
   }
 
   togglePause(): void {
-    if (this.phase === "paused") this.setPhase(this.world.balls.some((b) => b.stuck) ? "ready" : "playing");
+    if (this.phase === "paused") {
+      this.setPhase(this.world.balls.some((b) => b.stuck) ? "ready" : "playing");
+      this.input.requestLock();
+    }
     else if (this.phase === "playing" || this.phase === "ready") this.setPhase("paused");
   }
 
@@ -184,7 +215,7 @@ export class Engine {
       } else {
         this.moveBall(ball, dt);
       }
-      if ((this.phase as Phase) === "cleared") return;
+      if ((this.phase as Phase) === "cleared" || this.interrupted) { this.interrupted = false; return; }
     }
     this.world.balls = this.world.balls.filter((b) => b.y - b.r <= this.world.h);
     if (this.world.balls.length === 0) this.loseLife();
@@ -197,8 +228,8 @@ export class Engine {
     if (this.input.left) p.targetX -= KEY_SPEED * dt;
     if (this.input.right) p.targetX += KEY_SPEED * dt;
     p.targetX = clamp(p.targetX, p.w / 2, w - p.w / 2);
-    const cx = p.x + p.w / 2;
-    p.x = clamp(cx + (p.targetX - cx) * Math.min(1, dt * 30) - p.w / 2, 0, w - p.w);
+    // Direct follow: the paddle is exactly under the mouse (no lag, no "slow" feeling).
+    p.x = clamp(p.targetX - p.w / 2, 0, w - p.w);
   }
 
   private launchBall(ball: Ball): void {
@@ -257,7 +288,7 @@ export class Engine {
         if (this.armed404) this.explode(impact.x, impact.y);
         Object.assign(ball, sanitizeVelocity(ball.vx, ball.vy, this.world.speed, (Math.random() - 0.5) * 4 * DEG));
       }
-      if (this.phase === "cleared") return;
+      if (this.phase === "cleared" || this.interrupted) return;
     }
 
     // Walls (left, right, top). Bottom is open.
@@ -293,7 +324,7 @@ export class Engine {
     const pts = b.points * combo;
     if (!b.data.spawned) w.broken++; // % destroyed counts the site only
     w.score += pts;
-    w.speed = Math.min(w.speed * SPEED_UP, w.baseSpeed * MAX_SPEED_FACTOR);
+    w.speed = Math.min(w.speed * SPEED_UP, this.levelSpeed * MAX_SPEED_FACTOR);
     const size = Math.sqrt(b.rect.w * b.rect.h);
     burst(w.shards, b.rect, b.color, clamp(Math.round(size / 6), 8, 40), 1);
     this.shake = Math.min(1, this.shake + 0.2 + size / 1400);
@@ -308,8 +339,18 @@ export class Engine {
     if (b.type === "boss" && b.data.group) {
       for (const t of w.bricks) if (t.alive && t.data.group === b.data.group) this.breakBrick(t);
     }
+    // Console: one line per destroyed pop-up family, or per notable page element.
+    if (b.data.log) {
+      if (!w.bricks.some((t) => t !== b && t.alive && t.data.log === b.data.log)) this.log(b.data.log);
+    } else if (!b.data.spawned) {
+      const msg = logForType(b.type, b.el.tagName);
+      if (msg) this.log(msg);
+    }
     // Weak point: hurts (boss) or destroys (pop-up) its whole group.
     if (b.data.weak) {
+      if (w.bricks.some((t) => t.alive && t.type === "boss" && t.data.group === b.data.weak)) {
+        this.log(`Point faible touché : −${b.data.weakDmg ?? 3} PV`);
+      }
       for (const t of w.bricks) {
         if (t === b || !t.alive || t.data.group !== b.data.weak) continue;
         if (t.type === "boss") this.damage(t, b.data.weakDmg ?? 3);
@@ -320,14 +361,17 @@ export class Engine {
     if (b.data.trap) this.springTrap(b);
     // Hydra: a dialog splits into two smaller ones.
     if (b.data.hydra !== undefined && b.data.hydra < HYDRA_MAX_DEPTH) {
-      for (const [cx, cy] of childCenters(b.rect)) this.spawnHydra(b.data.hydra! + 1, cx, cy);
+      for (const [cx, cy] of childCenters(b.rect)) this.spawnHydra(b.data.hydra + 1, cx, cy);
+      this.log("« Êtes-vous sûr ? » se dédouble !", "warn");
     }
 
     this.events.emit({ t: "brickBreak", id: b.id, points: pts });
     this.events.emit({ t: "score", score: w.score, combo });
     this.emitProgress();
     if (w.aliveCount === 0 && this.phase !== "cleared") {
-      if (!this.finalStarted) this.startFinalBoss();
+      const next = nextLevel(w.bricks.filter((t) => t.data.dormant).map((t) => t.data.level ?? 1), this.level);
+      if (next !== null) this.startLevel(next);
+      else if (!this.finalStarted) this.startFinalBoss();
       else this.victory();
     }
   }
@@ -338,9 +382,71 @@ export class Engine {
     const w = this.world;
     this.finalStarted = true;
     this.spawnHydra(0, w.w / 2, Math.max(150, w.h * 0.3));
-    this.events.emit({ t: "pickup", label: "Êtes-vous sûr ?", kind: "malus" });
+    this.beginRound(FINAL_LEVEL);
+    this.log("Boîte de dialogue détectée : « Êtes-vous sûr ? »", "warn");
     sfx.bossHit();
     this.shake = Math.min(1, this.shake + 0.6);
+  }
+
+  // ---------- levels ----------
+
+  /** Keeps only the first level solid; later pop-ups / elements wait (hidden) for their turn. */
+  private setupLevels(): void {
+    const bricks = this.world.bricks;
+    this.level = bricks.reduce((m, b) => Math.min(m, b.data.level ?? 1), Infinity);
+    if (!Number.isFinite(this.level)) this.level = 1;
+    this.levelSpeed = this.world.baseSpeed;
+    const hosts = new Set<HTMLElement>();
+    for (const b of bricks) {
+      if ((b.data.level ?? 1) <= this.level) continue;
+      b.alive = false;
+      b.data.dormant = true;
+      hosts.add(b.el.closest<HTMLElement>("[data-level]") ?? b.el);
+    }
+    for (const host of hosts) {
+      this.dormantHosts.add(host);
+      if (this.reduced() || !host.animate) { host.style.visibility = "hidden"; continue; }
+      host.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(0.85)" }], { duration: 320, easing: "ease-in", fill: "forwards" });
+      // A timer, not onfinish: animations freeze in background tabs, timers still run.
+      window.setTimeout(() => { if (this.dormantHosts.has(host)) host.style.visibility = "hidden"; }, 340);
+    }
+    this.events.emit({ t: "level", level: this.level });
+    if (hosts.size) this.log(`${hosts.size} éléments intrusifs en embuscade…`, "warn");
+  }
+
+  /** Next wave: its pop-ups come back on screen and become solid. */
+  private startLevel(n: number): void {
+    const woken = new Set<HTMLElement>();
+    for (const b of this.world.bricks) {
+      if (!b.data.dormant || b.data.level !== n) continue;
+      const host = b.el.closest<HTMLElement>("[data-level]") ?? b.el;
+      if (!woken.has(host)) {
+        woken.add(host);
+        this.dormantHosts.delete(host);
+        host.style.visibility = "";
+        for (const a of host.getAnimations?.() ?? []) a.cancel(); // drop the fade-out fill
+        if (!this.reduced() && host.animate) {
+          host.animate([{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(0.2, 1.5, 0.4, 1)" });
+        }
+      }
+      b.data.dormant = false;
+      b.alive = true;
+      const r = b.el.getBoundingClientRect();
+      b.rect = { x: r.left, y: r.top, w: r.width, h: r.height };
+    }
+    this.beginRound(n);
+    this.log(`Pop-up détectée ! Niveau ${n}`, "warn");
+    sfx.malus();
+  }
+
+  /** Common to every level start: ball back on the paddle, a bit faster each level. */
+  private beginRound(level: number): void {
+    const w = this.world;
+    this.level = level;
+    this.levelSpeed = w.baseSpeed * (1 + LEVEL_SPEED_STEP * (level - 1));
+    this.interrupted = true;
+    this.events.emit({ t: "level", level });
+    this.resetRound();
   }
 
   private spawnHydra(depth: number, cx: number, cy: number): void {
@@ -373,6 +479,7 @@ export class Engine {
       w.bricks.push(createCookie(this.layer(), x, y, b.rect, this.nextId++, reduced));
     }
     this.events.emit({ t: "pickup", label: `Cookies acceptés 🍪 ×${TRAP_COOKIES}`, kind: "malus" });
+    this.log("Piège ! Vous avez tout accepté…", "warn");
     sfx.malus();
     this.shake = Math.min(1, this.shake + 0.4);
   }
@@ -395,6 +502,7 @@ export class Engine {
     w.setPaddleWidth(w.paddle.baseW);
     this.emitPowerUps();
     sfx.cleared();
+    this.log("Toutes les menaces supprimées");
     const { best, record } = saveBest(w.score);
     const summary: Summary = {
       score: w.score,
@@ -440,6 +548,7 @@ export class Engine {
     const w = this.world;
     if (def.kind === "bonus") sfx.powerUp(); else sfx.malus();
     this.events.emit({ t: "pickup", label: def.label, kind: def.kind });
+    this.log(def.kind === "bonus" ? `${def.label} activé` : `${def.label} : un élément revient`, def.kind === "bonus" ? "good" : "warn");
     switch (id) {
       case "displayNone": this.timers.displayNone = def.duration; break;
       case "important":
@@ -458,7 +567,8 @@ export class Engine {
 
   /** Ctrl+Z malus: the last broken element comes back, fully repaired. */
   private undoLastBreak(): void {
-    const b = [...this.brokenStack].reverse().find((x) => x.type !== "boss" && !x.alive);
+    // Only page elements come back: bosses and engine-made bricks (mini-cookies) are not counted in %.
+    const b = [...this.brokenStack].reverse().find((x) => x.type !== "boss" && !x.data.spawned && !x.alive);
     if (!b) return;
     this.brokenStack.splice(this.brokenStack.lastIndexOf(b), 1);
     Object.assign(b, { alive: true, hp: b.maxHp });
@@ -484,6 +594,7 @@ export class Engine {
     w.lives--;
     sfx.lifeLost();
     this.shake = 0.6;
+    this.log(w.lives > 1 ? `Balle perdue (${w.lives - 1} restante${w.lives > 2 ? "s" : ""})` : "Dernière balle perdue", "warn");
     this.events.emit({ t: "life", lives: w.lives });
     if (w.lives <= 0) { this.setPhase("gameOver"); return; }
     this.resetRound();
@@ -495,7 +606,7 @@ export class Engine {
     this.armed404 = false;
     w.capsules = [];
     w.setPaddleWidth(w.paddle.baseW);
-    w.speed = w.baseSpeed;
+    w.speed = this.levelSpeed || w.baseSpeed;
     w.resetBall();
     this.emitPowerUps();
     this.setPhase("ready");
@@ -536,14 +647,17 @@ export class Engine {
 
     const c = this.timers.displayNone ? this.colors.pierce : this.armed404 ? "#ffb020" : this.colors.accent;
     ctx.fillStyle = c;
-    ctx.shadowColor = c;
-    ctx.shadowBlur = 16;
     for (const b of balls) {
+      // Cheap glow (shadowBlur is slow on many GPUs): a translucent halo + the ball.
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r * 2.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.beginPath();
       ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.shadowBlur = 0;
     this.setShake(this.shake);
   }
 
@@ -569,9 +683,9 @@ export class Engine {
 
   /** Screen shake on the site wrapper (trauma²). Disabled with reduced motion. */
   private setShake(trauma: number): void {
-    const root = document.getElementById("cs-shake-root");
+    const root = this.shakeRoot;
     if (!root) return;
-    if (trauma <= 0.01 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (trauma <= 0.01 || this.reduced()) {
       if (root.style.transform) root.style.transform = "";
       return;
     }
@@ -609,9 +723,19 @@ export class Engine {
 
   // ---------- events ----------
 
+  private reduced(): boolean {
+    return this.reducedMQ?.matches ?? false;
+  }
+
+  private log(text: string, kind: "good" | "warn" = "good"): void {
+    this.events.emit({ t: "log", text, kind });
+  }
+
   private setPhase(phase: Phase): void {
     if (this.phase === phase) return;
     this.phase = phase;
+    // Menus need a visible cursor: give the mouse back outside of play.
+    if (phase !== "playing" && phase !== "ready") this.input.releaseLock();
     this.events.emit({ t: "phase", phase });
   }
 
@@ -632,6 +756,7 @@ export class Engine {
   private emitAll(): void {
     this.events.emit({ t: "life", lives: this.world.lives });
     this.events.emit({ t: "score", score: this.world.score, combo: 1 });
+    this.events.emit({ t: "muted", muted: isMuted() });
     this.emitPowerUps();
     this.emitProgress();
   }

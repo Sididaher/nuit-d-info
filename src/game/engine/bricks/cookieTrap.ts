@@ -37,6 +37,6 @@ export function createCookie(layer: HTMLElement, x: number, y: number, from: Rec
   return {
     id, el, type: "text", hp: 1, maxHp: 1, points: 15, alive: true, color: "#c98a3e",
     rect: { x, y, w: SIZE, h: SIZE },
-    data: { spawned: true, fontSize: 26 },
+    data: { spawned: true, fontSize: 26, log: "Cookies refusés un par un" },
   };
 }

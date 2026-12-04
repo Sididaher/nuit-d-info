@@ -6,7 +6,9 @@ import { runInfection } from "@/game/engine/story/infection";
 import { INFECT_EVENT, START_EVENT } from "./constants";
 import { useEngine } from "./useEngine";
 import Infection from "./Infection";
-import Hud from "./Hud";
+import Hud, { Stats } from "./Hud";
+
+let introSeen = false; // the "how to play" card is shown once per visit
 
 /** Story + game shell: button → glitch → pop-ups → brick-breaker on the real page. */
 export default function CasseSiteRoot() {
@@ -16,6 +18,12 @@ export default function CasseSiteRoot() {
   const active = phase !== "idle";
   const freed = useHud((s) => s.freed);
   const summary = useHud((s) => s.summary);
+  const intro = useHud((s) => s.intro);
+  const play = () => {
+    introSeen = true;
+    useHud.getState().set({ intro: false });
+    window.dispatchEvent(new Event(START_EVENT));
+  };
 
   useEffect(() => {
     let cancel: (() => void) | null = null;
@@ -25,7 +33,10 @@ export default function CasseSiteRoot() {
       s.set({ freed: false, summary: null });
       cancel = runInfection({
         setStage: (story) => useHud.getState().set({ story }),
-        onDone: () => window.dispatchEvent(new Event(START_EVENT)),
+        onDone: () => {
+          if (introSeen) window.dispatchEvent(new Event(START_EVENT));
+          else useHud.getState().set({ intro: true });
+        },
         reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       });
     };
@@ -56,7 +67,7 @@ export default function CasseSiteRoot() {
     if (phase !== "idle") wasActive.current = true;
     else if (wasActive.current) {
       wasActive.current = false;
-      useHud.getState().set({ story: "calm", score: 0, destroyedPct: 0, combo: 1, lives: 3, powerUps: [], pickup: null });
+      useHud.getState().set({ story: "calm", score: 0, destroyedPct: 0, combo: 1, lives: 3, powerUps: [], pickup: null, log: [], level: 1 });
     }
   }, [phase]);
 
@@ -71,12 +82,28 @@ export default function CasseSiteRoot() {
           aria-label="Zone de jeu Casse-site"
         />
         {active && <Hud engineRef={engineRef} />}
+        {intro && !active && (
+          <div className="cs-modal cs-intro" role="dialog" aria-labelledby="cs-intro-title"><div>
+            <p className="cs-intro-kicker">CodePulse · Casse-site</p>
+            <h2 id="cs-intro-title">Un site Web parfait… jusqu&apos;à ce que vous cliquiez.</h2>
+            <p>Les publicités, les cookies et les fenêtres intrusives ont envahi la page. <b>Détruisez-les pour restaurer le Web !</b></p>
+            <ol className="cs-steps">
+              <li><span aria-hidden="true">↔</span>Déplacez la raquette<small>souris, doigt ou ← →</small></li>
+              <li><span aria-hidden="true">●</span>Lancez la balle<small>clic, tap ou Espace</small></li>
+              <li><span aria-hidden="true">💥</span>Détruisez le site<small>chaque élément est une brique</small></li>
+              <li><span aria-hidden="true">♥</span>Gardez vos vies<small>3 balles, pas une de plus</small></li>
+            </ol>
+            <p className="cs-levels-line">Niveau 1 Contenu → 2 Cookies → 3 Newsletter → Boss « Êtes-vous sûr ? »</p>
+            <button type="button" className="cs-play" autoFocus onClick={play}>Jouer ▶</button>
+          </div></div>
+        )}
       </div>
       {freed && !active && (
         <div className="cs-modal cs-freed" role="dialog" aria-label="Site libéré"><div>
-          <h2 className="cs-free">Site libéré ✓</h2>
-          <p>0 cookie · 0 pop-up · 0 « Êtes-vous sûr ? »</p>
-          {summary && <p className="cs-freed-score">Score final <b>{summary.score}</b>{summary.record && " · ★ record"}</p>}
+          <p className="cs-freed-badge" aria-hidden="true">✓</p>
+          <h2 className="cs-free">Félicitations ! Vous avez libéré le Web.</h2>
+          <p>Site restauré : 0 cookie · 0 pop-up · 0 « Êtes-vous sûr ? »</p>
+          {summary && <Stats summary={summary} />}
           <button type="button" className="green" onClick={() => window.dispatchEvent(new Event(INFECT_EVENT))}>Rejouer</button>
           <button type="button" className="ghost" onClick={() => useHud.getState().set({ freed: false })}>Fermer</button>
         </div></div>

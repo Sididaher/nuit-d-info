@@ -5,6 +5,9 @@ import type { InfectionStage } from "@/game/engine/story/infection";
 export type Story = "calm" | InfectionStage;
 
 export interface Pickup { label: string; kind: "bonus" | "malus"; at: number }
+export interface LogLine { id: number; text: string; kind: "good" | "warn" }
+
+export const LOG_SIZE = 4;
 
 export interface HudState {
   story: Story;
@@ -17,6 +20,10 @@ export interface HudState {
   pickup: Pickup | null;
   summary: Summary | null; // end-of-game stats (404 screen, freed screen)
   freed: boolean; // rewind finished: "Site libéré" screen
+  level: number;
+  log: LogLine[];
+  muted: boolean;
+  intro: boolean; // "how to play" card before the first game
   set: (p: Partial<Omit<HudState, "set">>) => void;
 }
 
@@ -31,5 +38,9 @@ export const useHud = create<HudState>((set) => ({
   pickup: null,
   summary: null,
   freed: false,
+  level: 1,
+  log: [],
+  muted: false,
+  intro: false,
   set: (p) => set(p),
 }));

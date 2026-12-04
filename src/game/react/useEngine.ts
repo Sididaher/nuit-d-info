@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { Engine } from "@/game/engine/Engine";
-import { useHud } from "@/game/store/hudStore";
+import { LOG_SIZE, useHud } from "@/game/store/hudStore";
 import { START_EVENT } from "./constants";
 
 /** Creates the engine on the canvas, wires EventBus → HUD store, and cleans everything on unmount. */
@@ -18,6 +18,7 @@ export function useEngine(canvasRef: RefObject<HTMLCanvasElement | null>): RefOb
     // Dev-only handle for debugging in DevTools.
     if (process.env.NODE_ENV !== "production") (window as unknown as { __casse?: Engine }).__casse = engine;
 
+    let logId = 0;
     const off = engine.events.on((e) => {
       switch (e.t) {
         case "phase": set({ phase: e.phase }); break;
@@ -28,6 +29,13 @@ export function useEngine(canvasRef: RefObject<HTMLCanvasElement | null>): RefOb
         case "pickup": set({ pickup: { label: e.label, kind: e.kind, at: performance.now() } }); break;
         case "summary": set({ summary: e.summary }); break;
         case "freed": set({ freed: true }); break;
+        case "level": set({ level: e.level }); break;
+        case "muted": set({ muted: e.muted }); break;
+        case "log": {
+          const line = { id: ++logId, text: e.text, kind: e.kind };
+          set({ log: [...useHud.getState().log, line].slice(-LOG_SIZE) });
+          break;
+        }
       }
     });
 

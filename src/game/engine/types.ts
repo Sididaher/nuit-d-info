@@ -15,6 +15,9 @@ export interface BrickData {
   hydra?: number; // final boss split depth (0 = biggest)
   vx?: number; // drifting speed (px/s)
   spawned?: boolean; // created by the engine (boss dialogs, mini-cookies): not part of the site
+  level?: number; // level the brick belongs to (1..3)
+  dormant?: boolean; // waiting for its level: hidden and not solid
+  log?: string; // console message when its whole family is destroyed
   trap?: string; // data-trap: breaking it punishes the player (heals that group's boss…)
 }
 
@@ -80,4 +83,7 @@ export type GameEvent =
   | { t: "powerUps"; active: PowerUpId[] }
   | { t: "pickup"; label: string; kind: "bonus" | "malus" }
   | { t: "summary"; summary: Summary }
-  | { t: "freed" };
+  | { t: "freed" }
+  | { t: "level"; level: number }
+  | { t: "log"; text: string; kind: "good" | "warn" }
+  | { t: "muted"; muted: boolean };

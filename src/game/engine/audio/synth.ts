@@ -2,10 +2,25 @@
 
 let ctx: AudioContext | null = null;
 let noiseBuf: AudioBuffer | null = null;
+let muted: boolean | null = null;
+const MUTE_KEY = "casse-site:muted";
+
+export function isMuted(): boolean {
+  if (muted === null) {
+    try { muted = window.localStorage.getItem(MUTE_KEY) === "1"; } catch { muted = false; }
+  }
+  return muted;
+}
+
+/** Mutes every sound (remembered across visits). */
+export function setMuted(v: boolean): void {
+  muted = v;
+  try { window.localStorage.setItem(MUTE_KEY, v ? "1" : "0"); } catch { /* ignore */ }
+}
 
 /** Returns the shared AudioContext (created lazily, must follow a user gesture). */
 export function audio(): AudioContext | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || isMuted()) return null;
   try {
     if (!ctx) {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;

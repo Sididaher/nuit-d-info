@@ -161,7 +161,46 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
   font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer;
   background: var(--hit); color: #fff;
 }
-.cs-hud button + button { background: rgba(255, 255, 255, 0.12); }
+.cs-hud button.ghost, .cs-hud button.icon { background: rgba(255, 255, 255, 0.12); }
+.cs-hud button.icon { padding: 6px 10px; }
+.cs-hud em { font-style: normal; }
+.cs-hud-level em { color: var(--mute); font-weight: 500; margin-left: 4px; }
+.cs-lives { color: #ff6b52; letter-spacing: 2px; }
+.cs-progress { display: inline-flex; align-items: center; gap: 8px; }
+.cs-bar-track { width: 70px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.cs-bar-track span { display: block; height: 100%; background: linear-gradient(90deg, var(--hit), var(--warn)); transition: width 0.25s; }
+.cs-state { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+.cs-state.s-playing { background: rgba(34, 165, 101, 0.25); color: #4fd08f; }
+.cs-state.s-ready { background: rgba(255, 176, 32, 0.2); color: var(--warn); }
+.cs-state.s-paused { background: rgba(255, 255, 255, 0.15); }
+.cs-state.s-gameOver { background: rgba(255, 77, 46, 0.25); color: #ff6b52; }
+
+/* Level banner: big, short, never blocks clicks. */
+.cs-level-banner {
+  position: fixed; top: 30%; left: 50%; z-index: 9996; margin: 0; pointer-events: none; text-align: center;
+  transform: translateX(-50%); color: #fff; font: 800 clamp(26px, 4.4vw, 48px)/1.05 var(--font-plex), system-ui, sans-serif;
+  text-shadow: 0 6px 30px rgba(0, 0, 0, 0.7); animation: cs-level 2.2s ease-out forwards; max-width: 92vw;
+}
+.cs-level-banner small { display: block; font: 600 14px var(--font-mono), monospace; letter-spacing: 0.2em; text-transform: uppercase; color: var(--warn); margin-bottom: 6px; }
+.cs-level-banner.boss { color: #ff6b52; }
+@keyframes cs-level {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.92); }
+  15%, 75% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -12px) scale(1); }
+}
+
+/* Event console: small, bottom-left, UNDER the canvas so the ball always stays visible. */
+.cs-log {
+  position: fixed; left: 12px; bottom: 12px; z-index: 9985; margin: 0; padding: 8px 12px; list-style: none;
+  width: min(320px, calc(100vw - 24px)); pointer-events: none; border-radius: 10px;
+  background: rgba(14, 16, 19, 0.72); border: 1px solid var(--line);
+  font: 12px/1.5 var(--font-mono), ui-monospace, monospace; color: #c9ced6;
+}
+.cs-log li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: cs-log-in 0.25s ease-out; }
+.cs-log li:not(:last-child) { opacity: 0.55; }
+.cs-log li.good b { color: #4fd08f; }
+.cs-log li.warn b { color: #ff6b52; }
+@keyframes cs-log-in { from { opacity: 0; transform: translateX(-8px); } }
 
 .cs-hint {
   position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); z-index: 9995; margin: 0;
@@ -180,6 +219,41 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 .cs-modal button { margin: 0 4px; padding: 10px 20px; }
 .cs-modal button.ghost { background: var(--line); }
 .cs-modal button.green { background: var(--free); }
+.cs-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.cs-modal-actions button { margin: 0; }
+.cs-modal button:focus-visible, .cs-hud button:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+.cs-keys { margin: 16px 0 0 !important; font: 12px var(--font-mono), monospace; color: var(--mute); }
+.cs-over-icon { margin: 0 0 4px !important; font: 800 44px/1 var(--font-mono), monospace; color: var(--hit) !important; }
+.cs-autobar { display: block; height: 3px; margin-top: 16px; border-radius: 2px; background: var(--free); transform-origin: left; animation: cs-autobar linear forwards; }
+@keyframes cs-autobar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.cs-freed-badge {
+  width: 64px; height: 64px; margin: 0 auto 10px !important; border-radius: 50%; display: grid; place-items: center;
+  background: var(--free); color: #fff !important; font: 800 34px/1 var(--font-plex), sans-serif; box-shadow: 0 0 0 10px rgba(34, 165, 101, 0.18);
+}
+
+/* Intro card: the concept in 5 seconds. */
+.cs-intro > div { max-width: 560px; text-align: left; }
+.cs-intro h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.15; }
+.cs-intro-kicker { margin: 0 0 8px !important; font: 600 12px var(--font-mono), monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hit) !important; }
+.cs-intro p b { color: var(--ink); }
+.cs-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cs-steps li { display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; align-items: center; background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 10px; font-weight: 700; font-size: 15px; }
+.cs-steps span { grid-row: span 2; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--hit); color: #fff; font-size: 17px; }
+.cs-steps small { font-weight: 400; font-size: 12px; color: var(--mute); }
+.cs-levels-line { font: 12px var(--font-mono), monospace; margin-bottom: 18px !important; }
+.cs-play { width: 100%; font-size: 18px !important; padding: 14px !important; margin: 0 !important; box-shadow: 0 6px 0 #a8260f; }
+
+/* Touch screens: bigger targets. */
+@media (pointer: coarse) {
+  .cs-hud button, .cs-modal button { min-height: 44px; min-width: 44px; }
+}
+@media (max-width: 640px) {
+  .cs-hud { gap: 8px 12px; padding: 6px 8px; border-radius: 16px; font-size: 13px; }
+  .cs-hud-level em, .cs-state { display: none; }
+  .cs-bar-track { width: 44px; }
+  .cs-steps { grid-template-columns: 1fr; }
+  .cs-log { display: none; }
+}
 .cs-free { color: var(--free); }
 
 /* Power-ups */
@@ -262,7 +336,8 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 .cs-freed { background: rgba(0, 0, 0, 0.35); }
 .cs-freed-score b { color: #22a565; }
 @media (prefers-reduced-motion: reduce) {
-  .cs-hydra, .cs-404-code, .cs-rewind-pill { animation: none; }
+  .cs-hydra, .cs-404-code, .cs-rewind-pill, .cs-log li { animation: none; }
+  .cs-level-banner { animation-name: cs-fade-only; }
 }
 
 /* ---------- « Tout accepter » trap: mini-cookies ---------- */
@@ -273,3 +348,5 @@ html.cs-glitching .glitch-title::after { color: #ff003c; animation: cs-slice 0.1
 }
 @keyframes cs-cookie-bob { to { rotate: 14deg; } }
 @media (prefers-reduced-motion: reduce) { .cs-mini-cookie { animation: none; } }
+
+@keyframes cs-fade-only { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
